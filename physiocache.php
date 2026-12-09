@@ -59,12 +59,14 @@ class Physiocache extends Module
     protected static $candidateController = null;
     /** @var bool évite de vider plusieurs fois le cache dans la même requête */
     protected static $purgedThisRequest = false;
+    /** @var string|null raison pour laquelle la requête n'utilise pas le cache (diagnostic) */
+    protected static $bypassReason = null;
 
     public function __construct()
     {
         $this->name = 'physiocache';
         $this->tab = 'administration';
-        $this->version = '1.0.0';
+        $this->version = '1.0.1';
         $this->author = 'Lucas Troteseil';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -145,6 +147,11 @@ class Physiocache extends Module
         $controller = (string) Dispatcher::getInstance()->getController();
         $key = $this->getRequestKey($controller);
         if ($key === null) {
+            // Diagnostic réservé aux navigateurs de test : pourquoi la page n'utilise pas le cache.
+            if (self::$bypassReason !== null && $this->hasTestCookie() && !headers_sent()) {
+                header('X-Physio-Cache: BYPASS (' . self::$bypassReason . ')');
+            }
+
             return;
         }
 
@@ -230,41 +237,49 @@ class Physiocache extends Module
      */
     protected function getRequestKey($controller)
     {
+        self::$bypassReason = null;
+
         $mode = (int) Configuration::get('PHYSIOCACHE_MODE');
         if ($mode === self::MODE_OFF) {
-            return null;
+            return $this->bypass('module desactive');
         }
         if ($mode === self::MODE_TEST && !$this->hasTestCookie()) {
-            return null;
+            return $this->bypass('mode test sans cookie');
         }
 
         if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] !== 'GET') {
-            return null;
+            return $this->bypass('requete non GET');
         }
         if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) || isset($_GET['ajax']) || isset($_POST['ajax'])) {
-            return null;
+            return $this->bypass('requete AJAX');
         }
         if ((defined('_PS_MODE_DEV_') && _PS_MODE_DEV_) || (defined('_PS_DEBUG_PROFILING_') && _PS_DEBUG_PROFILING_)) {
-            return null;
+            return $this->bypass('mode debug ou profilage');
         }
         if (!(int) Configuration::get('PS_SHOP_ENABLE')) {
-            return null; // maintenance : PrestaShop doit gérer l'accès
+            return $this->bypass('boutique en maintenance');
         }
 
         $allowed = array_filter(array_map('trim', explode(',', (string) Configuration::get('PHYSIOCACHE_CONTROLLERS'))));
         if ($controller === '' || !in_array($controller, $allowed, true)) {
-            return null;
+            return $this->bypass('page non concernee : ' . preg_replace('/[^a-z0-9_-]/i', '', $controller));
         }
 
         $uri = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '/';
         $query = $this->normalizeQuery((string) parse_url($uri, PHP_URL_QUERY));
         if ($query === null) {
-            return null; // paramètre inconnu (filtres, recherche, aperçu…)
+            return $this->bypass('parametre d\'URL non autorise');
         }
 
         $context = Context::getContext();
-        if (!$this->isAnonymousWithEmptyCart($context) || $this->isEmployee()) {
-            return null;
+        if (!$this->isAnonymousWithEmptyCart($context)) {
+            return $this->bypass('client connecte ou panier non vide');
+        }
+        // En mode Actif, un employé connecté au back-office n'utilise pas le cache (outils d'édition
+        // visibles sur la boutique). En mode Test, seuls les navigateurs de test voient ces pages :
+        // l'employé qui teste est traité comme un visiteur. Le cache est vidé au passage en mode Actif.
+        if ($mode === self::MODE_ON && $this->isEmployee()) {
+            return $this->bypass('employe connecte au back-office');
         }
 
         $path = (string) parse_url($uri, PHP_URL_PATH);
@@ -286,6 +301,16 @@ class Physiocache extends Module
         ];
 
         return sha1(json_encode($parts));
+    }
+
+    /**
+     * Mémorise la raison du refus (affichée aux navigateurs de test) et retourne null.
+     */
+    protected function bypass($reason)
+    {
+        self::$bypassReason = $reason;
+
+        return null;
     }
 
     /**
@@ -701,10 +726,15 @@ class Physiocache extends Module
         $purgeUrl = AdminController::$currentIndex . '&configure=' . $this->name
             . '&token=' . Tools::getAdminTokenLite('AdminModules');
 
-        $cookieJs = 'document.cookie=' . json_encode(self::TEST_COOKIE . '=' . $secret . '; path=/; max-age=2592000; secure; samesite=Lax')
-            . ';alert(' . json_encode($this->l('Mode test activé sur ce navigateur. Déconnectez-vous de votre compte client sur la boutique et videz votre panier pour voir le cache.')) . ');return false;';
-        $removeJs = 'document.cookie=' . json_encode(self::TEST_COOKIE . '=; path=/; max-age=0; secure; samesite=Lax')
-            . ';alert(' . json_encode($this->l('Mode test retiré de ce navigateur.')) . ');return false;';
+        // Message affiché dans la page (pas de fenêtre d'alerte bloquante).
+        $msgJs = 'var m=document.getElementById(\'physiocache-test-msg\');if(m){m.textContent=%s;m.style.display=\'block\';}';
+        $cookieJs = 'document.cookie=' . json_encode(self::TEST_COOKIE . '=' . $secret . '; path=/; max-age=2592000; secure; samesite=Lax') . ';'
+            . sprintf($msgJs, json_encode($this->l('Mode test activé sur ce navigateur. Sur la boutique, videz votre panier et déconnectez-vous de votre compte client pour voir le cache.')))
+            . 'return false;';
+        $removeJs = 'document.cookie=' . json_encode(self::TEST_COOKIE . '=; path=/; max-age=0; secure; samesite=Lax') . ';'
+            . sprintf($msgJs, json_encode($this->l('Mode test retiré de ce navigateur.')))
+            . 'return false;';
+        $hasCookie = $this->hasTestCookie();
 
         $html = '<div class="panel"><h3><i class="icon-bolt"></i> ' . $this->l('État du cache') . '</h3>';
         $html .= '<p><strong>' . $this->l('Mode :') . '</strong> ' . htmlspecialchars(isset($modeLabel[$mode]) ? $modeLabel[$mode] : '') . '</p>';
@@ -717,7 +747,10 @@ class Physiocache extends Module
             . $this->l('Activer le mode test sur ce navigateur') . '</a> ';
         $html .= '<a href="#" class="btn btn-default" onclick="' . htmlspecialchars($removeJs) . '">'
             . $this->l('Retirer le mode test de ce navigateur') . '</a>';
-        $html .= '<hr><p>' . $this->l('Pour vérifier : ouvrez une page de la boutique, outils de développement (F12) > Réseau > cliquez sur la page > en-têtes de réponse. « X-Physio-Cache: MISS » = page calculée puis enregistrée ; « X-Physio-Cache: HIT » = page servie depuis le cache.') . '</p>';
+        $html .= '<div id="physiocache-test-msg" class="alert alert-info" style="display:none;margin-top:10px"></div>';
+        $html .= '<p style="margin-top:10px"><strong>' . $this->l('Ce navigateur :') . '</strong> '
+            . ($hasCookie ? $this->l('mode test activé') : $this->l('mode test non activé')) . '</p>';
+        $html .= '<hr><p>' . $this->l('Pour vérifier : ouvrez une page de la boutique, outils de développement (F12) > Réseau > cliquez sur la page > en-têtes de réponse. « X-Physio-Cache: MISS » = page calculée puis enregistrée ; « HIT » = page servie depuis le cache ; « BYPASS (raison) » = page non concernée, avec la raison (visible uniquement en mode test).') . '</p>';
         $html .= '<p>' . $this->l('Le cache n\'est jamais utilisé pour un visiteur connecté ou dont le panier contient un produit, ni pour les recherches, filtres, panier, commande et compte client. Il est vidé automatiquement à chaque modification d\'un produit, d\'une catégorie, d\'un prix, d\'une page ou d\'un contenu Creative Elements, et quand un produit passe en rupture de stock. Après un changement de réglages de la boutique ou de modules, cliquez sur « Vider le cache ».') . '</p>';
         $html .= '</div>';
 
