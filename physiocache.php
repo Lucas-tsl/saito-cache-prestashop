@@ -66,11 +66,11 @@ class Physiocache extends Module
     {
         $this->name = 'physiocache';
         $this->tab = 'administration';
-        $this->version = '1.0.1';
+        $this->version = '1.0.2';
         $this->author = 'Lucas Troteseil';
         $this->need_instance = 0;
         $this->bootstrap = true;
-        $this->ps_versions_compliancy = ['min' => '1.7.1.0', 'max' => '1.7.99.99'];
+        $this->ps_versions_compliancy = ['min' => '1.7.1.0', 'max' => '8.99.99'];
 
         parent::__construct();
 
@@ -728,10 +728,12 @@ class Physiocache extends Module
 
         // Message affiché dans la page (pas de fenêtre d'alerte bloquante).
         $msgJs = 'var m=document.getElementById(\'physiocache-test-msg\');if(m){m.textContent=%s;m.style.display=\'block\';}';
-        $cookieJs = 'document.cookie=' . json_encode(self::TEST_COOKIE . '=' . $secret . '; path=/; max-age=2592000; secure; samesite=Lax') . ';'
+        // « secure » seulement en https : en http (boutique locale) le navigateur refuserait le cookie.
+        $secureJs = '(location.protocol===\'https:\'?\'; secure\':\'\')';
+        $cookieJs = 'document.cookie=' . json_encode(self::TEST_COOKIE . '=' . $secret . '; path=/; max-age=2592000; samesite=Lax') . '+' . $secureJs . ';'
             . sprintf($msgJs, json_encode($this->l('Mode test activé sur ce navigateur. Sur la boutique, videz votre panier et déconnectez-vous de votre compte client pour voir le cache.')))
             . 'return false;';
-        $removeJs = 'document.cookie=' . json_encode(self::TEST_COOKIE . '=; path=/; max-age=0; secure; samesite=Lax') . ';'
+        $removeJs = 'document.cookie=' . json_encode(self::TEST_COOKIE . '=; path=/; max-age=0; samesite=Lax') . '+' . $secureJs . ';'
             . sprintf($msgJs, json_encode($this->l('Mode test retiré de ce navigateur.')))
             . 'return false;';
         $hasCookie = $this->hasTestCookie();

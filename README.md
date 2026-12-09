@@ -1,11 +1,11 @@
 # Physio Cache
 
 [![Tests](https://github.com/Lucas-tsl/physiocache/actions/workflows/ci.yml/badge.svg)](https://github.com/Lucas-tsl/physiocache/actions/workflows/ci.yml)
-![PrestaShop](https://img.shields.io/badge/PrestaShop-1.7.1%20→%201.7.8-df0067)
+![PrestaShop](https://img.shields.io/badge/PrestaShop-1.7.1%20→%208.2-df0067)
 ![PHP](https://img.shields.io/badge/PHP-7.1%20→%208.1-777bb4)
 ![Licence](https://img.shields.io/badge/licence-MIT-green)
 
-**Cache de pages complet, gratuit et sans dépendance pour PrestaShop 1.7.**
+**Cache de pages complet, gratuit et sans dépendance pour PrestaShop 1.7 et 8.**
 Les pages catalogue (accueil, catégories, fiches produit, pages CMS) sont enregistrées en HTML
 et resservies directement aux visiteurs non connectés au panier vide : PrestaShop ne recalcule
 rien, le temps de réponse du serveur passe de plus d'une seconde à une centaine de millisecondes.
@@ -44,7 +44,7 @@ Requête ──► actionDispatcherBefore ──► page en cache et fraîche ? 
                        actionOutputHTMLBefore ──► éligible ? ──oui──► HTML enregistré (MISS)
 ```
 
-- **Deux hooks natifs** de PrestaShop 1.7 : `actionDispatcherBefore` (servir) et
+- **Deux hooks natifs** de PrestaShop (1.7 et 8) : `actionDispatcherBefore` (servir) et
   `actionOutputHTMLBefore` (enregistrer). Aucun override, aucune modification du cœur.
 - **Stockage fichier** dans `var/cache/prod/physiocache/`, écriture atomique (fichier temporaire + `rename`).
 - **Clé de cache** : boutique, domaine, chemin, paramètres autorisés, langue, devise, pays,

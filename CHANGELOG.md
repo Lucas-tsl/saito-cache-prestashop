@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.0.2 – 2026-12-09
+
+- **Compatible PrestaShop 8** : l'installation était refusée au-delà de 1.7.99.99. Testé sur
+  PrestaShop 8.2.7 (PHP 8.1) : MISS puis HIT (0,19 s → 0,02 s), paramètres publicitaires
+  ignorés, paramètre inconnu en BYPASS, panier non vide exclu, cache vidé à la mise à jour
+  d'un produit.
+- Cookie du mode Test : l'attribut `secure` n'est ajouté que si la boutique est en https.
+  Une boutique servie en http sur un vrai domaine (préproduction, par exemple) refusait le cookie.
+
 ## 1.0.1 – 2026-12-09
 
 - **Correctif mode Test** : un employé connecté au back-office était toujours exclu du cache
