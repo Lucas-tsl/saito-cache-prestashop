@@ -31,7 +31,8 @@ Requête ──► actionDispatcherBefore ──► page en cache et fraîche ? 
 - **Stockage fichier** dans `var/cache/prod/physiocache/`, écriture atomique (fichier temporaire + `rename`).
 - **Clé de cache** : boutique, domaine, chemin, paramètres autorisés, langue, devise, pays,
   type d'appareil (ordinateur / tablette / mobile).
-- **Contrôle** : en-tête HTTP `X-Physio-Cache: HIT` ou `MISS`.
+- **Contrôle** : en-tête HTTP `X-Physio-Cache: HIT` ou `MISS`. En mode Test, une page non
+  concernée renvoie `X-Physio-Cache: BYPASS (raison)` (panier non vide, paramètre d'URL, etc.).
 
 ## Ce qui n'est jamais mis en cache
 
@@ -43,7 +44,7 @@ Requête ──► actionDispatcherBefore ──► page en cache et fraîche ? 
 | Page affichant un message (erreur, confirmation) | message propre au visiteur |
 | Réponse autre que 200, contrôleur modifié en cours de route | 404, redirections |
 | Boutique en maintenance, mode debug, profilage | PrestaShop doit garder la main |
-| Employé connecté au back-office | éléments d'édition visibles |
+| Employé connecté au back-office (mode Actif) | éléments d'édition visibles ; en mode Test, l'employé qui teste est traité comme un visiteur |
 
 Les paramètres publicitaires (`utm_*`, `gclid`, `fbclid`, `msclkid`…) sont ignorés pour la clé :
 la page en cache est servie, mais une page vue avec ces paramètres n'est jamais enregistrée.
@@ -87,7 +88,7 @@ En cas de problème : **Désactiver** le module (le cache est vidé immédiateme
 bash tests/run.sh
 ```
 
-35 scénarios simulent des requêtes dans un faux environnement PrestaShop (mise en cache,
+38 scénarios simulent des requêtes dans un faux environnement PrestaShop (mise en cache,
 exclusions, paramètres publicitaires, variantes mobile, modes, expiration, vidage).
 Ils sont exécutés par GitHub Actions sur PHP 7.1 à 8.1 à chaque envoi.
 

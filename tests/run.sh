@@ -62,6 +62,9 @@ conf '{"PHYSIOCACHE_MODE":1}'
 check "mode test sans cookie"                      B "{\"uri\":\"/11-cat.html\",$C,\"gen\":\"B\"}"
 check "mode test, mauvais cookie"                  B "{\"uri\":\"/11-cat.html\",$C,\"gen\":\"B\",\"testcookie\":\"nope\"}"
 check "mode test, bon cookie"                      A "{\"uri\":\"/11-cat.html\",$C,\"gen\":\"B\",\"testcookie\":\"S3cr3tS3cr3tS3cr3tS3cr3t\"}"
+check "mode test, employé qui teste : cache"       A "{\"uri\":\"/11-cat.html\",$C,\"gen\":\"B\",\"testcookie\":\"S3cr3tS3cr3tS3cr3tS3cr3t\",\"employee\":3}"
+check "mode test, employé, 1re visite enregistrée" A "{\"uri\":\"/13-cat.html\",$C,\"gen\":\"A\",\"testcookie\":\"S3cr3tS3cr3tS3cr3tS3cr3t\",\"employee\":3}"
+check "...puis servie"                             A "{\"uri\":\"/13-cat.html\",$C,\"gen\":\"B\",\"testcookie\":\"S3cr3tS3cr3tS3cr3tS3cr3t\",\"employee\":3}"
 conf '{"PHYSIOCACHE_MODE":0}'
 check "mode désactivé"                             B "{\"uri\":\"/11-cat.html\",$C,\"gen\":\"B\"}"
 noconf

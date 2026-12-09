@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 1.0.1 – 2026-12-09
+
+- **Correctif mode Test** : un employé connecté au back-office était toujours exclu du cache
+  (le cookie du back-office est aussi envoyé sur la boutique), ce qui rendait le mode Test
+  inutilisable. En mode Test, l'employé qui teste est désormais traité comme un visiteur ;
+  en mode Actif, les employés restent exclus. Le cache est vidé à chaque changement de mode.
+- Nouvel en-tête de diagnostic `X-Physio-Cache: BYPASS (raison)`, visible uniquement par les
+  navigateurs de test.
+- Page de configuration : message affiché dans la page au lieu d'une fenêtre d'alerte,
+  et indication « mode test activé / non activé » pour le navigateur courant.
+- 38 tests de comportement.
+
 ## 1.0.0 – 2026-12-09
 
 Première version.
