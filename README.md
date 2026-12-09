@@ -8,11 +8,29 @@
 **Cache de pages complet, gratuit et sans dépendance pour PrestaShop 1.7.**
 Les pages catalogue (accueil, catégories, fiches produit, pages CMS) sont enregistrées en HTML
 et resservies directement aux visiteurs non connectés au panier vide : PrestaShop ne recalcule
-rien, le temps de réponse du serveur passe de plus d'une seconde à quelques dizaines de millisecondes.
+rien, le temps de réponse du serveur passe de plus d'une seconde à une centaine de millisecondes.
 
 > Développé pour une boutique PrestaShop 1.7.7 dont les pages demandaient 450 à 1 100 requêtes SQL
 > (≈ 1,2 à 1,6 s de calcul serveur), sans possibilité d'installer un module payant ni de modifier
 > la configuration du serveur web.
+
+## Résultats en production
+
+Mesures sur la boutique d'origine (PrestaShop 1.7.7.5, PHP 7.3), visiteur anonyme, temps jusqu'au
+premier octet reçu, aller-retour réseau compris :
+
+| Page | Sans cache (MISS) | Avec cache (HIT) |
+|---|---|---|
+| Accueil | 1,1 – 1,5 s | ~ 0,10 s |
+| Catégorie (24 produits) | 1,0 – 2,2 s | ~ 0,09 – 0,10 s |
+| Catégorie, page 2 | 0,57 s | ~ 0,14 s |
+| Fiche produit | 1,0 – 1,2 s | ~ 0,09 – 0,11 s |
+| Page CMS | 0,65 – 0,85 s | ~ 0,09 – 0,10 s |
+
+Soit **10 à 20 fois plus rapide** pour les visiteurs servis depuis le cache. Vérifié en production :
+ajout au panier depuis une page en cache, contournement automatique dès que le panier contient un
+produit, filtres / recherche / panier / connexion jamais mis en cache, aucune donnée personnelle ni
+élément d'administration dans les pages enregistrées.
 
 ## Fonctionnement
 
@@ -69,6 +87,10 @@ Durée de vie maximale réglable (30 minutes par défaut) pour les changements d
    `X-Physio-Cache` doit passer de `MISS` à `HIT` au rechargement.
 5. Vérifier ajout au panier, connexion, filtres, formulaires, bandeau cookies, mobile,
    puis passer en mode **Actif**.
+
+En mode **Actif**, un employé connecté au back-office n'est jamais servi depuis le cache
+(`BYPASS (employe connecte au back-office)` avec le cookie de test) : pour constater le cache,
+utiliser une fenêtre de navigation privée.
 
 En cas de problème : **Désactiver** le module (le cache est vidé immédiatement).
 
