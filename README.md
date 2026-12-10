@@ -16,7 +16,7 @@ Module de la famille **Saito**, anciennement **Physio Cache** : voir [Venir de P
 > (≈ 1,2 à 1,6 s de calcul serveur), sans possibilité d'installer un module payant ni de modifier
 > la configuration du serveur web.
 
-📖 **Étude de cas et résultats en production : [lucas-troteseil.fr/projects/physiocache](https://lucas-troteseil.fr/projects/physiocache)**  
+📖 **Documentation et téléchargement : [lucas-troteseil.fr/saito/saito-cache](https://lucas-troteseil.fr/saito/saito-cache)** · étude de cas : [lucas-troteseil.fr/projects/saito-cache](https://lucas-troteseil.fr/projects/saito-cache)  
 📝 Article : [Diviser par 15 le temps de réponse d'une boutique PrestaShop](https://lucas-troteseil.fr/blog/physio-cache-prestashop-temps-de-reponse)
 
 ## Résultats en production
