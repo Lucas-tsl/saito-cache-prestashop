@@ -1,6 +1,6 @@
 <?php
 /**
- * Physio Cache - cache de pages complet pour PrestaShop 1.7.7
+ * Saito Cache - cache de pages complet pour PrestaShop 1.7 et 8 (anciennement Physio Cache)
  *
  * Principe :
  *  - hook actionDispatcherBefore : si la requête est éligible et qu'une copie fraîche
@@ -17,20 +17,20 @@
  * Règles inspirées des pratiques du module open source LiteSpeed Cache for PrestaShop
  * (GPLv3, https://github.com/litespeedtech/lscache_prestashop) ; aucun code n'en est repris.
  *
- * Compatible PHP 7.1+ (le serveur Physiomins est en PHP 7.3).
+ * Compatible PHP 7.1+.
  */
 
 if (!defined('_PS_VERSION_')) {
     exit;
 }
 
-class Physiocache extends Module
+class SaitoCache extends Module
 {
     const MODE_OFF = 0;
     const MODE_TEST = 1;
     const MODE_ON = 2;
 
-    const TEST_COOKIE = 'physiocache_test';
+    const TEST_COOKIE = 'saitocache_test';
 
     /** Paramètres d'URL autorisés : ils font partie de la clé du cache. */
     const ALLOWED_PARAMS = ['page', 'order', 'id_product_attribute'];
@@ -64,9 +64,9 @@ class Physiocache extends Module
 
     public function __construct()
     {
-        $this->name = 'physiocache';
+        $this->name = 'saitocache';
         $this->tab = 'administration';
-        $this->version = '1.0.2';
+        $this->version = '2.0.0';
         $this->author = 'Lucas Troteseil';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -74,7 +74,7 @@ class Physiocache extends Module
 
         parent::__construct();
 
-        $this->displayName = $this->l('Physio Cache - cache de pages');
+        $this->displayName = $this->l('Saito Cache - cache de pages');
         $this->description = $this->l('Enregistre les pages catalogue pour les visiteurs non connectés au panier vide, afin de réduire fortement le temps de réponse du serveur.');
         $this->confirmUninstall = $this->l('Le cache sera vidé et le module supprimé. Continuer ?');
     }
@@ -108,22 +108,46 @@ class Physiocache extends Module
             'actionWatermark',
         ];
 
-        return parent::install()
+        $installed = parent::install()
             && $this->registerHook($hooks)
-            && Configuration::updateValue('PHYSIOCACHE_MODE', self::MODE_OFF)
-            && Configuration::updateValue('PHYSIOCACHE_TTL', 30)
-            && Configuration::updateValue('PHYSIOCACHE_CONTROLLERS', 'index,category,product,cms')
-            && Configuration::updateValue('PHYSIOCACHE_SECRET', Tools::passwdGen(24));
+            && Configuration::updateValue('SAITOCACHE_MODE', (int) self::previousSetting('MODE', self::MODE_OFF))
+            && Configuration::updateValue('SAITOCACHE_TTL', (int) self::previousSetting('TTL', 30))
+            && Configuration::updateValue('SAITOCACHE_CONTROLLERS', (string) self::previousSetting('CONTROLLERS', 'index,category,product,cms'))
+            && Configuration::updateValue('SAITOCACHE_SECRET', (string) self::previousSetting('SECRET', Tools::passwdGen(24)));
+
+        // Deux caches ne doivent jamais servir de pages en même temps :
+        // Physio Cache, s'il est encore installé, passe en mode Désactivé.
+        if ($installed && false !== Configuration::get('PHYSIOCACHE_MODE')) {
+            Configuration::updateValue('PHYSIOCACHE_MODE', self::MODE_OFF);
+        }
+
+        return $installed;
+    }
+
+    /**
+     * Réglage repris de Physio Cache (ancien nom du module) s'il est encore
+     * installé, valeur par défaut sinon.
+     *
+     * @param string $key MODE, TTL, CONTROLLERS ou SECRET
+     * @param mixed $default
+     *
+     * @return mixed
+     */
+    protected static function previousSetting($key, $default)
+    {
+        $value = Configuration::get('PHYSIOCACHE_' . $key);
+
+        return false === $value || null === $value || '' === $value ? $default : $value;
     }
 
     public function uninstall()
     {
         $this->purgeAll();
 
-        return Configuration::deleteByName('PHYSIOCACHE_MODE')
-            && Configuration::deleteByName('PHYSIOCACHE_TTL')
-            && Configuration::deleteByName('PHYSIOCACHE_CONTROLLERS')
-            && Configuration::deleteByName('PHYSIOCACHE_SECRET')
+        return Configuration::deleteByName('SAITOCACHE_MODE')
+            && Configuration::deleteByName('SAITOCACHE_TTL')
+            && Configuration::deleteByName('SAITOCACHE_CONTROLLERS')
+            && Configuration::deleteByName('SAITOCACHE_SECRET')
             && parent::uninstall();
     }
 
@@ -149,14 +173,14 @@ class Physiocache extends Module
         if ($key === null) {
             // Diagnostic réservé aux navigateurs de test : pourquoi la page n'utilise pas le cache.
             if (self::$bypassReason !== null && $this->hasTestCookie() && !headers_sent()) {
-                header('X-Physio-Cache: BYPASS (' . self::$bypassReason . ')');
+                header('X-Saito-Cache: BYPASS (' . self::$bypassReason . ')');
             }
 
             return;
         }
 
         $file = $this->getCacheFile($key);
-        $ttl = max(1, (int) Configuration::get('PHYSIOCACHE_TTL')) * 60;
+        $ttl = max(1, (int) Configuration::get('SAITOCACHE_TTL')) * 60;
 
         if (is_file($file) && (time() - (int) @filemtime($file)) < $ttl) {
             $html = @file_get_contents($file);
@@ -169,7 +193,7 @@ class Physiocache extends Module
                 if (!headers_sent()) {
                     header('Content-Type: text/html; charset=utf-8');
                     header('Cache-Control: no-store, no-cache, must-revalidate');
-                    header('X-Physio-Cache: HIT');
+                    header('X-Saito-Cache: HIT');
                 }
                 echo $html;
                 exit;
@@ -180,7 +204,7 @@ class Physiocache extends Module
         self::$candidateKey = $key;
         self::$candidateController = $controller;
         if (!headers_sent()) {
-            header('X-Physio-Cache: MISS');
+            header('X-Saito-Cache: MISS');
         }
     }
 
@@ -239,7 +263,7 @@ class Physiocache extends Module
     {
         self::$bypassReason = null;
 
-        $mode = (int) Configuration::get('PHYSIOCACHE_MODE');
+        $mode = (int) Configuration::get('SAITOCACHE_MODE');
         if ($mode === self::MODE_OFF) {
             return $this->bypass('module desactive');
         }
@@ -260,7 +284,7 @@ class Physiocache extends Module
             return $this->bypass('boutique en maintenance');
         }
 
-        $allowed = array_filter(array_map('trim', explode(',', (string) Configuration::get('PHYSIOCACHE_CONTROLLERS'))));
+        $allowed = array_filter(array_map('trim', explode(',', (string) Configuration::get('SAITOCACHE_CONTROLLERS'))));
         if ($controller === '' || !in_array($controller, $allowed, true)) {
             return $this->bypass('page non concernee : ' . preg_replace('/[^a-z0-9_-]/i', '', $controller));
         }
@@ -395,7 +419,7 @@ class Physiocache extends Module
 
     protected function hasTestCookie()
     {
-        $secret = (string) Configuration::get('PHYSIOCACHE_SECRET');
+        $secret = (string) Configuration::get('SAITOCACHE_SECRET');
 
         return $secret !== ''
             && isset($_COOKIE[self::TEST_COOKIE])
@@ -408,7 +432,7 @@ class Physiocache extends Module
 
     protected function getCacheDir()
     {
-        return rtrim(_PS_CACHE_DIR_, '/') . '/physiocache/';
+        return rtrim(_PS_CACHE_DIR_, '/') . '/saitocache/';
     }
 
     protected function getCacheFile($key)
@@ -612,18 +636,18 @@ class Physiocache extends Module
     {
         $output = '';
 
-        if (Tools::isSubmit('submitPhysiocachePurge')) {
+        if (Tools::isSubmit('submitSaitocachePurge')) {
             self::$purgedThisRequest = false;
             $this->purgeAll();
             $output .= $this->displayConfirmation($this->l('Cache vidé.'));
         }
 
-        if (Tools::isSubmit('submitPhysiocacheSettings')) {
-            $mode = (int) Tools::getValue('PHYSIOCACHE_MODE');
-            $ttl = (int) Tools::getValue('PHYSIOCACHE_TTL');
+        if (Tools::isSubmit('submitSaitocacheSettings')) {
+            $mode = (int) Tools::getValue('SAITOCACHE_MODE');
+            $ttl = (int) Tools::getValue('SAITOCACHE_TTL');
             $controllers = [];
             foreach (['index', 'category', 'product', 'cms'] as $c) {
-                if (Tools::getValue('PHYSIOCACHE_CTRL_' . $c)) {
+                if (Tools::getValue('SAITOCACHE_CTRL_' . $c)) {
                     $controllers[] = $c;
                 }
             }
@@ -633,9 +657,9 @@ class Physiocache extends Module
             } elseif ($ttl < 1 || $ttl > 1440) {
                 $output .= $this->displayError($this->l('La durée doit être comprise entre 1 et 1440 minutes.'));
             } else {
-                Configuration::updateValue('PHYSIOCACHE_MODE', $mode);
-                Configuration::updateValue('PHYSIOCACHE_TTL', $ttl);
-                Configuration::updateValue('PHYSIOCACHE_CONTROLLERS', implode(',', $controllers));
+                Configuration::updateValue('SAITOCACHE_MODE', $mode);
+                Configuration::updateValue('SAITOCACHE_TTL', $ttl);
+                Configuration::updateValue('SAITOCACHE_CONTROLLERS', implode(',', $controllers));
                 self::$purgedThisRequest = false;
                 $this->purgeAll();
                 $output .= $this->displayConfirmation($this->l('Réglages enregistrés, cache vidé.'));
@@ -654,7 +678,7 @@ class Physiocache extends Module
                     [
                         'type' => 'select',
                         'label' => $this->l('Mode'),
-                        'name' => 'PHYSIOCACHE_MODE',
+                        'name' => 'SAITOCACHE_MODE',
                         'desc' => $this->l('Commencez par « Test » : seul un navigateur possédant le cookie de test utilise le cache.'),
                         'options' => [
                             'query' => [
@@ -669,14 +693,14 @@ class Physiocache extends Module
                     [
                         'type' => 'text',
                         'label' => $this->l('Durée de vie d\'une page (minutes)'),
-                        'name' => 'PHYSIOCACHE_TTL',
+                        'name' => 'SAITOCACHE_TTL',
                         'class' => 'fixed-width-sm',
                         'desc' => $this->l('Une page est recalculée au plus tard après ce délai (promotions qui commencent ou finissent, retour en stock…). 30 minutes conseillé.'),
                     ],
                     [
                         'type' => 'checkbox',
                         'label' => $this->l('Pages mises en cache'),
-                        'name' => 'PHYSIOCACHE_CTRL',
+                        'name' => 'SAITOCACHE_CTRL',
                         'values' => [
                             'query' => [
                                 ['id' => 'index', 'name' => $this->l('Accueil')],
@@ -689,7 +713,7 @@ class Physiocache extends Module
                         ],
                     ],
                 ],
-                'submit' => ['title' => $this->l('Enregistrer'), 'name' => 'submitPhysiocacheSettings'],
+                'submit' => ['title' => $this->l('Enregistrer'), 'name' => 'submitSaitocacheSettings'],
             ],
         ];
 
@@ -699,15 +723,15 @@ class Physiocache extends Module
         $helper->token = Tools::getAdminTokenLite('AdminModules');
         $helper->currentIndex = AdminController::$currentIndex . '&configure=' . $this->name;
         $helper->default_form_language = (int) Configuration::get('PS_LANG_DEFAULT');
-        $helper->submit_action = 'submitPhysiocacheSettings';
+        $helper->submit_action = 'submitSaitocacheSettings';
 
-        $selected = explode(',', (string) Configuration::get('PHYSIOCACHE_CONTROLLERS'));
+        $selected = explode(',', (string) Configuration::get('SAITOCACHE_CONTROLLERS'));
         $helper->fields_value = [
-            'PHYSIOCACHE_MODE' => (int) Configuration::get('PHYSIOCACHE_MODE'),
-            'PHYSIOCACHE_TTL' => (int) Configuration::get('PHYSIOCACHE_TTL'),
+            'SAITOCACHE_MODE' => (int) Configuration::get('SAITOCACHE_MODE'),
+            'SAITOCACHE_TTL' => (int) Configuration::get('SAITOCACHE_TTL'),
         ];
         foreach (['index', 'category', 'product', 'cms'] as $c) {
-            $helper->fields_value['PHYSIOCACHE_CTRL_' . $c] = in_array($c, $selected, true);
+            $helper->fields_value['SAITOCACHE_CTRL_' . $c] = in_array($c, $selected, true);
         }
 
         return $helper->generateForm([$fields]);
@@ -716,18 +740,18 @@ class Physiocache extends Module
     protected function renderInfo()
     {
         $stats = $this->getStats();
-        $mode = (int) Configuration::get('PHYSIOCACHE_MODE');
+        $mode = (int) Configuration::get('SAITOCACHE_MODE');
         $modeLabel = [
             self::MODE_OFF => $this->l('Désactivé'),
             self::MODE_TEST => $this->l('Test (uniquement les navigateurs avec le cookie de test)'),
             self::MODE_ON => $this->l('Actif pour tous les visiteurs'),
         ];
-        $secret = (string) Configuration::get('PHYSIOCACHE_SECRET');
+        $secret = (string) Configuration::get('SAITOCACHE_SECRET');
         $purgeUrl = AdminController::$currentIndex . '&configure=' . $this->name
             . '&token=' . Tools::getAdminTokenLite('AdminModules');
 
         // Message affiché dans la page (pas de fenêtre d'alerte bloquante).
-        $msgJs = 'var m=document.getElementById(\'physiocache-test-msg\');if(m){m.textContent=%s;m.style.display=\'block\';}';
+        $msgJs = 'var m=document.getElementById(\'saitocache-test-msg\');if(m){m.textContent=%s;m.style.display=\'block\';}';
         // « secure » seulement en https : en http (boutique locale) le navigateur refuserait le cookie.
         $secureJs = '(location.protocol===\'https:\'?\'; secure\':\'\')';
         $cookieJs = 'document.cookie=' . json_encode(self::TEST_COOKIE . '=' . $secret . '; path=/; max-age=2592000; samesite=Lax') . '+' . $secureJs . ';'
@@ -743,16 +767,16 @@ class Physiocache extends Module
         $html .= '<p><strong>' . $this->l('Pages en cache :') . '</strong> ' . (int) $stats['count']
             . ' (' . number_format($stats['size'] / 1048576, 1, ',', ' ') . ' Mo)</p>';
         $html .= '<form method="post" action="' . htmlspecialchars($purgeUrl) . '" style="display:inline-block;margin-right:10px">'
-            . '<button type="submit" name="submitPhysiocachePurge" class="btn btn-default"><i class="icon-trash"></i> '
+            . '<button type="submit" name="submitSaitocachePurge" class="btn btn-default"><i class="icon-trash"></i> '
             . $this->l('Vider le cache') . '</button></form>';
         $html .= '<a href="#" class="btn btn-default" onclick="' . htmlspecialchars($cookieJs) . '"><i class="icon-eye"></i> '
             . $this->l('Activer le mode test sur ce navigateur') . '</a> ';
         $html .= '<a href="#" class="btn btn-default" onclick="' . htmlspecialchars($removeJs) . '">'
             . $this->l('Retirer le mode test de ce navigateur') . '</a>';
-        $html .= '<div id="physiocache-test-msg" class="alert alert-info" style="display:none;margin-top:10px"></div>';
+        $html .= '<div id="saitocache-test-msg" class="alert alert-info" style="display:none;margin-top:10px"></div>';
         $html .= '<p style="margin-top:10px"><strong>' . $this->l('Ce navigateur :') . '</strong> '
             . ($hasCookie ? $this->l('mode test activé') : $this->l('mode test non activé')) . '</p>';
-        $html .= '<hr><p>' . $this->l('Pour vérifier : ouvrez une page de la boutique, outils de développement (F12) > Réseau > cliquez sur la page > en-têtes de réponse. « X-Physio-Cache: MISS » = page calculée puis enregistrée ; « HIT » = page servie depuis le cache ; « BYPASS (raison) » = page non concernée, avec la raison (visible uniquement en mode test).') . '</p>';
+        $html .= '<hr><p>' . $this->l('Pour vérifier : ouvrez une page de la boutique, outils de développement (F12) > Réseau > cliquez sur la page > en-têtes de réponse. « X-Saito-Cache: MISS » = page calculée puis enregistrée ; « HIT » = page servie depuis le cache ; « BYPASS (raison) » = page non concernée, avec la raison (visible uniquement en mode test).') . '</p>';
         $html .= '<p>' . $this->l('Le cache n\'est jamais utilisé pour un visiteur connecté ou dont le panier contient un produit, ni pour les recherches, filtres, panier, commande et compte client. Il est vidé automatiquement à chaque modification d\'un produit, d\'une catégorie, d\'un prix, d\'une page ou d\'un contenu Creative Elements, et quand un produit passe en rupture de stock. Après un changement de réglages de la boutique ou de modules, cliquez sur « Vider le cache ».') . '</p>';
         $html .= '</div>';
 

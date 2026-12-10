@@ -1,12 +1,12 @@
 <?php
 /**
- * Environnement PrestaShop minimal (faux) pour tester physiocache.php sans boutique.
+ * Environnement PrestaShop minimal (faux) pour tester saitocache.php sans boutique.
  * Chaque appel simule UNE requête HTTP : php tests/harness.php '<scénario JSON>'
  * Affiche la "génération" de la page renvoyée : si la page vient du cache, on voit
  * l'ancienne génération ; sinon la nouvelle.
  */
 $s = json_decode($argv[1], true);
-$work = getenv('PHYSIOCACHE_TEST_DIR') ?: sys_get_temp_dir() . '/physiocache-tests';
+$work = getenv('SAITOCACHE_TEST_DIR') ?: sys_get_temp_dir() . '/saitocache-tests';
 
 define('_PS_VERSION_', '1.7.7.5');
 define('_PS_CACHE_DIR_', $work . '/cache/');
@@ -16,10 +16,10 @@ define('_PS_DEBUG_PROFILING_', !empty($s['profiling']));
 
 $confFile = $work . '/conf.json';
 $GLOBALS['CONF'] = (is_file($confFile) ? json_decode(file_get_contents($confFile), true) : []) + [
-    'PHYSIOCACHE_MODE' => 2,
-    'PHYSIOCACHE_TTL' => 30,
-    'PHYSIOCACHE_CONTROLLERS' => 'index,category,product,cms',
-    'PHYSIOCACHE_SECRET' => 'S3cr3tS3cr3tS3cr3tS3cr3t',
+    'SAITOCACHE_MODE' => 2,
+    'SAITOCACHE_TTL' => 30,
+    'SAITOCACHE_CONTROLLERS' => 'index,category,product,cms',
+    'SAITOCACHE_SECRET' => 'S3cr3tS3cr3tS3cr3tS3cr3t',
     'PS_SHOP_ENABLE' => 1,
     'PS_CURRENCY_DEFAULT' => 1,
     'PS_LANG_DEFAULT' => 1,
@@ -105,12 +105,12 @@ if (!empty($s['xhr'])) {
     $_SERVER['HTTP_X_REQUESTED_WITH'] = 'XMLHttpRequest';
 }
 if (!empty($s['testcookie'])) {
-    $_COOKIE['physiocache_test'] = $s['testcookie'];
+    $_COOKIE['saitocache_test'] = $s['testcookie'];
 }
 Dispatcher::$c = $s['controller'];
 
-require __DIR__ . '/../physiocache.php';
-$m = new Physiocache();
+require __DIR__ . '/../saitocache.php';
+$m = new SaitoCache();
 
 ob_start();
 register_shutdown_function(function () {

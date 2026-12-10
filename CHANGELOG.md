@@ -1,5 +1,22 @@
 # Journal des versions
 
+## 2.0.0 – 2026-12-10
+
+Physio Cache devient **Saito Cache** et rejoint la famille Saito.
+
+- Nom technique `saitocache` : classe `SaitoCache`, réglages `SAITOCACHE_*`, en-tête
+  `X-Saito-Cache`, cookie de test `saitocache_test`, cache dans `var/cache/<env>/saitocache/`,
+  zip `saitocache.zip`. Dépôt renommé `saito-cache-prestashop`.
+- **Reprise de Physio Cache** : à l'installation, le mode, la durée de vie, les pages concernées
+  et le secret du mode Test sont repris, et Physio Cache passe en mode Désactivé.
+  Procédure dans le README (« Venir de Physio Cache »).
+- 13 vérifications d'installation en plus des 38 scénarios.
+- Testé sur PrestaShop 8.2.7 (PHP 8.1) : reprise des réglages, MISS puis HIT (0,47 s → 0,09 s),
+  désinstallation de Physio Cache sans effet sur les réglages de Saito Cache, vidage à la mise
+  à jour d'un produit.
+
+Les versions ci-dessous ont été publiées sous le nom Physio Cache.
+
 ## 1.0.2 – 2026-12-09
 
 - **Compatible PrestaShop 8** : l'installation était refusée au-delà de 1.7.99.99. Testé sur
