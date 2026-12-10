@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.0.1 – 2026-12-10
+
+- Logo de la gamme Saito (le même que les autres extensions Saito, WordPress et PrestaShop).
+
 ## 2.0.0 – 2026-12-10
 
 Physio Cache devient **Saito Cache** et rejoint la famille Saito.
