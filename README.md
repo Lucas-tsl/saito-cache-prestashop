@@ -1,6 +1,6 @@
-# Physio Cache
+# Saito Cache
 
-[![Tests](https://github.com/Lucas-tsl/physiocache/actions/workflows/ci.yml/badge.svg)](https://github.com/Lucas-tsl/physiocache/actions/workflows/ci.yml)
+[![Tests](https://github.com/Lucas-tsl/saito-cache-prestashop/actions/workflows/ci.yml/badge.svg)](https://github.com/Lucas-tsl/saito-cache-prestashop/actions/workflows/ci.yml)
 ![PrestaShop](https://img.shields.io/badge/PrestaShop-1.7.1%20→%208.2-df0067)
 ![PHP](https://img.shields.io/badge/PHP-7.1%20→%208.1-777bb4)
 ![Licence](https://img.shields.io/badge/licence-MIT-green)
@@ -9,6 +9,8 @@
 Les pages catalogue (accueil, catégories, fiches produit, pages CMS) sont enregistrées en HTML
 et resservies directement aux visiteurs non connectés au panier vide : PrestaShop ne recalcule
 rien, le temps de réponse du serveur passe de plus d'une seconde à une centaine de millisecondes.
+
+Module de la famille **Saito**, anciennement **Physio Cache** : voir [Venir de Physio Cache](#venir-de-physio-cache).
 
 > Développé pour une boutique PrestaShop 1.7.7 dont les pages demandaient 450 à 1 100 requêtes SQL
 > (≈ 1,2 à 1,6 s de calcul serveur), sans possibilité d'installer un module payant ni de modifier
@@ -46,11 +48,11 @@ Requête ──► actionDispatcherBefore ──► page en cache et fraîche ? 
 
 - **Deux hooks natifs** de PrestaShop (1.7 et 8) : `actionDispatcherBefore` (servir) et
   `actionOutputHTMLBefore` (enregistrer). Aucun override, aucune modification du cœur.
-- **Stockage fichier** dans `var/cache/prod/physiocache/`, écriture atomique (fichier temporaire + `rename`).
+- **Stockage fichier** dans `var/cache/prod/saitocache/`, écriture atomique (fichier temporaire + `rename`).
 - **Clé de cache** : boutique, domaine, chemin, paramètres autorisés, langue, devise, pays,
   type d'appareil (ordinateur / tablette / mobile).
-- **Contrôle** : en-tête HTTP `X-Physio-Cache: HIT` ou `MISS`. En mode Test, une page non
-  concernée renvoie `X-Physio-Cache: BYPASS (raison)` (panier non vide, paramètre d'URL, etc.).
+- **Contrôle** : en-tête HTTP `X-Saito-Cache: HIT` ou `MISS`. En mode Test, une page non
+  concernée renvoie `X-Saito-Cache: BYPASS (raison)` (panier non vide, paramètre d'URL, etc.).
 
 ## Ce qui n'est jamais mis en cache
 
@@ -78,13 +80,13 @@ Durée de vie maximale réglable (30 minutes par défaut) pour les changements d
 
 ## Installation
 
-1. Télécharger `physiocache.zip` depuis la page [Releases](https://github.com/Lucas-tsl/physiocache/releases).
+1. Télécharger `saitocache.zip` depuis la page [Releases](https://github.com/Lucas-tsl/saito-cache-prestashop/releases).
 2. Back-office > Modules > Gestionnaire de modules > **Installer un module** > envoyer le zip.
    Le module s'installe en mode **Désactivé**.
 3. **Configurer** > mode **Test** > Enregistrer, puis « **Activer le mode test sur ce navigateur** » :
    seul ce navigateur utilise le cache.
 4. Sur la boutique, déconnecté et panier vide : outils de développement > Réseau >
-   `X-Physio-Cache` doit passer de `MISS` à `HIT` au rechargement.
+   `X-Saito-Cache` doit passer de `MISS` à `HIT` au rechargement.
 5. Vérifier ajout au panier, connexion, filtres, formulaires, bandeau cookies, mobile,
    puis passer en mode **Actif**.
 
@@ -93,6 +95,20 @@ En mode **Actif**, un employé connecté au back-office n'est jamais servi depui
 utiliser une fenêtre de navigation privée.
 
 En cas de problème : **Désactiver** le module (le cache est vidé immédiatement).
+
+## Venir de Physio Cache
+
+Saito Cache est le nouveau nom de Physio Cache (versions 1.0.x). Le nom technique change
+(`physiocache` → `saitocache`) : PrestaShop le voit comme un nouveau module.
+
+1. Installer Saito Cache **sans désinstaller Physio Cache**. À l'installation, Saito Cache
+   reprend le mode, la durée de vie, les pages concernées et le secret du mode Test, puis passe
+   Physio Cache en mode Désactivé : les deux caches ne servent jamais de pages en même temps.
+2. Vérifier l'en-tête `X-Saito-Cache` (il remplace `X-Physio-Cache`).
+3. Désinstaller Physio Cache (ses réglages et ses pages en cache sont supprimés).
+
+Le cookie du mode Test change de nom (`saitocache_test`) : sur chaque navigateur de test,
+cliquer à nouveau sur « Activer le mode test sur ce navigateur ».
 
 ## Limites connues
 
@@ -111,7 +127,8 @@ bash tests/run.sh
 ```
 
 38 scénarios simulent des requêtes dans un faux environnement PrestaShop (mise en cache,
-exclusions, paramètres publicitaires, variantes mobile, modes, expiration, vidage).
+exclusions, paramètres publicitaires, variantes mobile, modes, expiration, vidage), et 13
+vérifications contrôlent l'installation et la reprise des réglages de Physio Cache.
 Ils sont exécutés par GitHub Actions sur PHP 7.1 à 8.1 à chaque envoi.
 
 ## Crédits

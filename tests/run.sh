@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Tests de comportement de Physio Cache (sans PrestaShop).
+# Tests de comportement de Saito Cache (sans PrestaShop).
 # Chaque ligne : description | page attendue | scénario.
 # La "page attendue" est la génération renvoyée : l'ancienne si servie depuis le cache.
 set -u
 cd "$(dirname "$0")"
-export PHYSIOCACHE_TEST_DIR="${TMPDIR:-/tmp}/physiocache-tests-$$"
-rm -rf "$PHYSIOCACHE_TEST_DIR" && mkdir -p "$PHYSIOCACHE_TEST_DIR"
-trap 'rm -rf "$PHYSIOCACHE_TEST_DIR"' EXIT
+export SAITOCACHE_TEST_DIR="${TMPDIR:-/tmp}/saitocache-tests-$$"
+rm -rf "$SAITOCACHE_TEST_DIR" && mkdir -p "$SAITOCACHE_TEST_DIR"
+trap 'rm -rf "$SAITOCACHE_TEST_DIR"' EXIT
 
 pass=0; fail=0
-conf() { echo "$1" > "$PHYSIOCACHE_TEST_DIR/conf.json"; }
-noconf() { rm -f "$PHYSIOCACHE_TEST_DIR/conf.json"; }
+conf() { echo "$1" > "$SAITOCACHE_TEST_DIR/conf.json"; }
+noconf() { rm -f "$SAITOCACHE_TEST_DIR/conf.json"; }
 check() {
   local got
   got=$(php harness.php "$3" 2>&1)
@@ -58,20 +58,20 @@ check "...pas en cache"                            B "{\"uri\":\"/z.html\",$P,\"
 echo "Modes"
 conf '{"PS_SHOP_ENABLE":0}'
 check "boutique en maintenance"                    B "{\"uri\":\"/11-cat.html\",$C,\"gen\":\"B\"}"
-conf '{"PHYSIOCACHE_MODE":1}'
+conf '{"SAITOCACHE_MODE":1}'
 check "mode test sans cookie"                      B "{\"uri\":\"/11-cat.html\",$C,\"gen\":\"B\"}"
 check "mode test, mauvais cookie"                  B "{\"uri\":\"/11-cat.html\",$C,\"gen\":\"B\",\"testcookie\":\"nope\"}"
 check "mode test, bon cookie"                      A "{\"uri\":\"/11-cat.html\",$C,\"gen\":\"B\",\"testcookie\":\"S3cr3tS3cr3tS3cr3tS3cr3t\"}"
 check "mode test, employé qui teste : cache"       A "{\"uri\":\"/11-cat.html\",$C,\"gen\":\"B\",\"testcookie\":\"S3cr3tS3cr3tS3cr3tS3cr3t\",\"employee\":3}"
 check "mode test, employé, 1re visite enregistrée" A "{\"uri\":\"/13-cat.html\",$C,\"gen\":\"A\",\"testcookie\":\"S3cr3tS3cr3tS3cr3tS3cr3t\",\"employee\":3}"
 check "...puis servie"                             A "{\"uri\":\"/13-cat.html\",$C,\"gen\":\"B\",\"testcookie\":\"S3cr3tS3cr3tS3cr3tS3cr3t\",\"employee\":3}"
-conf '{"PHYSIOCACHE_MODE":0}'
+conf '{"SAITOCACHE_MODE":0}'
 check "mode désactivé"                             B "{\"uri\":\"/11-cat.html\",$C,\"gen\":\"B\"}"
 noconf
 
 echo "Durée de vie"
-conf '{"PHYSIOCACHE_TTL":1}'
-find "$PHYSIOCACHE_TEST_DIR/cache" -name '*.html' -exec touch -d '2 minutes ago' {} +
+conf '{"SAITOCACHE_TTL":1}'
+find "$SAITOCACHE_TEST_DIR/cache" -name '*.html' -exec touch -d '2 minutes ago' {} +
 check "page expirée : recalculée"                  B "{\"uri\":\"/11-cat.html\",$C,\"gen\":\"B\"}"
 check "...nouvelle version servie"                 B "{\"uri\":\"/11-cat.html\",$C,\"gen\":\"C\"}"
 noconf
@@ -81,9 +81,11 @@ check "produit modifié pendant la requête"         A "{\"uri\":\"/w.html\",$P,
 check "...page non enregistrée"                    B "{\"uri\":\"/w.html\",$P,\"gen\":\"B\"}"
 check "...et tout le cache vidé"                   Z "{\"uri\":\"/11-cat.html\",$C,\"gen\":\"Z\"}"
 
-leftover=$(find "$PHYSIOCACHE_TEST_DIR" -name '*.tmp' | wc -l)
+leftover=$(find "$SAITOCACHE_TEST_DIR" -name '*.tmp' | wc -l)
 if [ "$leftover" -ne 0 ]; then fail=$((fail+1)); echo "  FAIL fichiers temporaires restants : $leftover"; fi
 
 echo
 echo "$pass réussis, $fail échoués"
+echo
+php install.php || fail=$((fail+1))
 [ "$fail" -eq 0 ]

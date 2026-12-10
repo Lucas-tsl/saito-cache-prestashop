@@ -1,7 +1,7 @@
 name: Release
 
-# À la publication d'une release GitHub, construit physiocache.zip
-# (dossier physiocache/ à la racine, prêt à installer dans PrestaShop) et l'attache.
+# À la publication d'une release GitHub, construit saitocache.zip
+# (dossier saitocache/ à la racine, prêt à installer dans PrestaShop) et l'attache.
 on:
   release:
     types: [published]
@@ -17,11 +17,11 @@ jobs:
 
       - name: Construire le zip installable
         run: |
-          mkdir -p build/physiocache
-          git archive HEAD | tar -x -C build/physiocache
-          cd build && zip -qr physiocache.zip physiocache
+          mkdir -p build/saitocache
+          git archive HEAD | tar -x -C build/saitocache
+          cd build && zip -qr saitocache.zip saitocache
 
       - name: Attacher le zip à la release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" build/physiocache.zip --clobber
+        run: gh release upload "${{ github.event.release.tag_name }}" build/saitocache.zip --clobber
