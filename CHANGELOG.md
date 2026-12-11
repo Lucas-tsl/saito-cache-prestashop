@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 2.1.0 – 2026-12-11
+
+- Menu **Personnaliser > Saito** du back-office, commun aux modules Saito pour PrestaShop
+  (comme le menu Saito des plugins WordPress) : tableau de bord des modules Saito, onglet
+  **Saito Cache** vers la configuration, documentation. Embarqué dans `saitohub/` (Saito Hub 1.0.0).
+- Si Saito Cache porte le menu et qu'on le désinstalle ou le désactive, un autre module Saito
+  installé le reprend.
+- Mise à jour depuis 2.0.x : script `upgrade/upgrade-2.1.0.php`, réglages inchangés.
+
 ## 2.0.1 – 2026-12-10
 
 - Logo de la gamme Saito (le même que les autres extensions Saito, WordPress et PrestaShop).

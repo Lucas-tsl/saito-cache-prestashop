@@ -24,6 +24,8 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
+require_once __DIR__ . '/saitohub/load.php';
+
 class SaitoCache extends Module
 {
     const MODE_OFF = 0;
@@ -66,7 +68,7 @@ class SaitoCache extends Module
     {
         $this->name = 'saitocache';
         $this->tab = 'administration';
-        $this->version = '2.0.1';
+        $this->version = '2.1.0';
         $this->author = 'Lucas Troteseil';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -121,7 +123,27 @@ class SaitoCache extends Module
             Configuration::updateValue('PHYSIOCACHE_MODE', self::MODE_OFF);
         }
 
-        return $installed;
+        return $installed && $this->installSaitoMenu();
+    }
+
+    /**
+     * Menu Saito du back-office (Personnaliser > Saito > Saito Cache), commun
+     * aux modules Saito : voir saitohub/.
+     *
+     * @return bool
+     */
+    public function installSaitoMenu()
+    {
+        $hub = saito_hub();
+
+        return $hub::install($this, ['AdminSaitoCache' => ['fr' => 'Saito Cache', 'en' => 'Saito Cache']]);
+    }
+
+    public function hookDisplayBackOfficeHeader()
+    {
+        $hub = saito_hub();
+
+        return $hub::backOfficeHeader();
     }
 
     /**
@@ -143,6 +165,9 @@ class SaitoCache extends Module
     public function uninstall()
     {
         $this->purgeAll();
+        // Avant parent::uninstall() : le menu Saito passe à un autre module Saito.
+        $hub = saito_hub();
+        $hub::uninstall($this);
 
         return Configuration::deleteByName('SAITOCACHE_MODE')
             && Configuration::deleteByName('SAITOCACHE_TTL')
@@ -151,9 +176,24 @@ class SaitoCache extends Module
             && parent::uninstall();
     }
 
+    public function enable($force_all = false)
+    {
+        if (!parent::enable($force_all)) {
+            return false;
+        }
+        // Le menu Saito, masqué avec un module Saito désactivé, revient.
+        $hub = saito_hub();
+
+        return $hub::enable($this);
+    }
+
     public function disable($force_all = false)
     {
         $this->purgeAll();
+        // Avant parent::disable() (qui masque les onglets du module) : le
+        // menu Saito passe à un autre module Saito actif, s'il y en a un.
+        $hub = saito_hub();
+        $hub::disable($this);
 
         return parent::disable($force_all);
     }
