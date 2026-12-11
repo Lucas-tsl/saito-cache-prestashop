@@ -68,7 +68,7 @@ class SaitoCache extends Module
     {
         $this->name = 'saitocache';
         $this->tab = 'administration';
-        $this->version = '2.1.1';
+        $this->version = '2.1.2';
         $this->author = 'Lucas Troteseil';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -144,6 +144,13 @@ class SaitoCache extends Module
         $hub = saito_hub();
 
         return $hub::backOfficeHeader();
+    }
+
+    public function hookActionAdminMenuTabsModifier($params)
+    {
+        // Configuration du module : le menu Saito reste ouvert.
+        $hub = saito_hub();
+        $hub::menuTabs($params['tabs']);
     }
 
     /**
