@@ -99,6 +99,19 @@ utiliser une fenêtre de navigation privée.
 
 En cas de problème : **Désactiver** le module (le cache est vidé immédiatement).
 
+## Menu Saito du back-office
+
+Le module ajoute le menu **Personnaliser > Saito**, commun aux modules Saito pour PrestaShop
+(Saito Navi, Saito AI Disclosure, Saito Cache, Saito Top Bar) :
+
+- **Tableau de bord** : les modules Saito, installés ou non, avec leur version et un lien vers leurs réglages ;
+- **Saito Cache** : ouvre la configuration du module ;
+- **Documentation** : chaque module, sa description et un lien vers sa page sur lucas-troteseil.fr/saito.
+
+Le menu est embarqué dans chaque module (dossier `saitohub/`, copie du dépôt
+[saito-hub](https://github.com/Lucas-tsl/saito-hub)). Il reste en place tant qu'un module Saito
+est installé : si le module qui le porte est désinstallé ou désactivé, un autre module Saito le reprend.
+
 ## Venir de Physio Cache
 
 Saito Cache est le nouveau nom de Physio Cache (versions 1.0.x). Le nom technique change
