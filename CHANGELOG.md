@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 2.1.1 – 2026-12-11
+
+- Logo Saito du menu en blanc : il prend la couleur du menu comme les autres icônes du
+  back-office (gris, blanc au survol ou menu ouvert). Saito Hub 1.0.1.
+
 ## 2.1.0 – 2026-12-11
 
 - Menu **Personnaliser > Saito** du back-office, commun aux modules Saito pour PrestaShop
