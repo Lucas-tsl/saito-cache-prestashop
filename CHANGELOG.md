@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.1.3 – 2026-12-27
+
+- Icône et logo Saito en vert. Saito Hub 1.0.3.
+
 ## 2.1.2 – 2026-12-11
 
 - Le menu **Saito** reste ouvert sur la configuration d'un module Saito, avec l'onglet du module actif (avant, le back-office ouvrait le menu Modules).
