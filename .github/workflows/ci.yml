@@ -25,3 +25,6 @@ jobs:
 
       - name: Tests de comportement
         run: bash tests/run.sh
+
+      - name: Traduction anglaise complète
+        run: php tests/test-translations.php
