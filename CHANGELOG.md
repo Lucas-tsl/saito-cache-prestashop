@@ -1,5 +1,9 @@
 # Journal des versions
 
+## Non publié
+
+- Nouvelle identité Saito : logo, icône du module et icône du menu. Saito Hub 1.0.5.
+
 ## 2.1.4 – 2026-12-27
 
 - Tableau de bord Saito : sur PrestaShop 8, l'icône des boutons Réglages et Télécharger ne colle plus au texte. Saito Hub 1.0.4.
