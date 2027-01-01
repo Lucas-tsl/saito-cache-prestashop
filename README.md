@@ -1,3 +1,5 @@
+![Saito Cache](.github/banner.png)
+
 # Saito Cache
 
 [![Tests](https://github.com/Lucas-tsl/saito-cache-prestashop/actions/workflows/ci.yml/badge.svg)](https://github.com/Lucas-tsl/saito-cache-prestashop/actions/workflows/ci.yml)
