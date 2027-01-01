@@ -811,8 +811,10 @@ class SaitoCache extends Module
 
         $html = '<div class="panel"><h3><i class="icon-bolt"></i> ' . $this->l('État du cache') . '</h3>';
         $html .= '<p><strong>' . $this->l('Mode :') . '</strong> ' . htmlspecialchars(isset($modeLabel[$mode]) ? $modeLabel[$mode] : '') . '</p>';
+        $english = in_array(strtolower($this->context->language->iso_code), ['en', 'gb'], true);
+        $size = number_format($stats['size'] / 1048576, 1, $english ? '.' : ',', $english ? ',' : ' ');
         $html .= '<p><strong>' . $this->l('Pages en cache :') . '</strong> ' . (int) $stats['count']
-            . ' (' . number_format($stats['size'] / 1048576, 1, ',', ' ') . ' Mo)</p>';
+            . ' (' . $size . ' ' . $this->l('Mo') . ')</p>';
         $html .= '<form method="post" action="' . htmlspecialchars($purgeUrl) . '" style="display:inline-block;margin-right:10px">'
             . '<button type="submit" name="submitSaitocachePurge" class="btn btn-default"><i class="icon-trash"></i> '
             . $this->l('Vider le cache') . '</button></form>';
