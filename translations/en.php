@@ -36,7 +36,6 @@ $_MODULE['<{saitocache}prestashop>saitocache_8d32b75cacd7fbad39f97f1c759296e7'] 
 $_MODULE['<{saitocache}prestashop>saitocache_fbe5ffb3e9518199a97808040127dfc2'] = 'Cache status';
 $_MODULE['<{saitocache}prestashop>saitocache_fcae41c44dadf29c7ef8abe334cc1e3b'] = 'Mode:';
 $_MODULE['<{saitocache}prestashop>saitocache_785694511cea702c6ee7366429f39616'] = 'Cached pages:';
-$_MODULE['<{saitocache}prestashop>saitocache_c08df9bb5fb44242a6291b1eee5d09ad'] = 'MB';
 $_MODULE['<{saitocache}prestashop>saitocache_b35ef0b3540a5906fced9578ea2cb9c8'] = 'Clear the cache';
 $_MODULE['<{saitocache}prestashop>saitocache_4ebbdc3b5e3eb7819b6e1008aa3afe16'] = 'Enable test mode on this browser';
 $_MODULE['<{saitocache}prestashop>saitocache_a2a9677eb056f5186499c5167454a9b4'] = 'Remove test mode from this browser';
