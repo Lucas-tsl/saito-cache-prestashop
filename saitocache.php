@@ -68,7 +68,7 @@ class SaitoCache extends Module
     {
         $this->name = 'saitocache';
         $this->tab = 'administration';
-        $this->version = '2.1.4';
+        $this->version = '2.1.5';
         $this->author = 'Lucas Troteseil';
         $this->need_instance = 0;
         $this->bootstrap = true;

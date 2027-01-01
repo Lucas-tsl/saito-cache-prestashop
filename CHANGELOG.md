@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Non publié
+## 2.1.5 – 2027-01-01
 
 - Nouvelle identité Saito : logo, icône du module et icône du menu. Saito Hub 1.0.5.
 
