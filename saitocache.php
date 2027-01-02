@@ -68,7 +68,7 @@ class SaitoCache extends Module
     {
         $this->name = 'saitocache';
         $this->tab = 'administration';
-        $this->version = '2.1.6';
+        $this->version = '2.1.7';
         $this->author = 'Lucas Troteseil';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -713,7 +713,9 @@ class SaitoCache extends Module
             }
         }
 
-        return $output . $this->renderInfo() . $this->renderForm();
+        $hub = saito_hub();
+
+        return $output . $this->renderInfo() . $this->renderForm() . $hub::supportLink();
     }
 
     protected function renderForm()
