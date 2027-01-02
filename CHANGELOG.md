@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.1.7
+
+- Lien « Offrir un café » en bas de l'écran de configuration, pour soutenir le développement. Saito Hub 1.0.7.
+
 ## 2.1.6
 
 - Module disponible en anglais (`en` et `gb`), menu Saito compris. Rien ne change en français. Saito Hub 1.0.6.
